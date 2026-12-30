@@ -24,6 +24,7 @@
 #include "ldo.h"
 #include "lmem.h"
 #include "lobject.h"
+#include "lportmath.h"
 #include "lstate.h"
 #include "lstring.h"
 #include "lvm.h"
@@ -117,18 +118,18 @@ static lua_Number powbysquaring (lua_Number a, lua_Unsigned n) {
 
 
 /*
-** 'a' to the power of 'b', the same on every platform where 'b' is a
-** whole number up to 64 (or down to -64): it's multiplied out then, e.g.
-** 'a^2' is exactly 'a*a', whereas the C library's 'pow' may round
-** differently from one platform to the next. Any other 'b' still goes to
-** 'pow': multiplying out loses precision with every squaring, so for a
-** big 'b' it would be the same everywhere but further off.
+** 'a' to the power of 'b', the same on every platform. Where 'b' is a
+** whole number up to 64 (or down to -64) it's multiplied out, e.g. 'a^2'
+** is exactly 'a*a'. Any other 'b' goes to our own 'pow' (see lportmath.h),
+** as the C library's may round differently from one platform to the next:
+** multiplying out loses precision with every squaring, so for a big 'b'
+** it would be further off.
 */
 lua_Number luaO_pow (lua_Number a, lua_Number b) {
   lua_Number n = l_mathop(fabs)(b);
   lua_Number r;
   if (l_mathop(floor)(n) != n || n > 64)
-    return l_mathop(pow)(a, b);  /* not a whole number, NaN or too big */
+    return l_portop(pow)(a, b);  /* not a whole number, NaN or too big */
   r = powbysquaring(a, (lua_Unsigned)n);
   if (b >= 0)
     return r;
