@@ -171,7 +171,7 @@ static int math_log (lua_State *L) {
     res = l_portop(log)(x);
   else {
     lua_Number base = luaL_checknumber(L, 2);
-#if !defined(LUA_USE_C89)
+#if !defined(LUA_USE_C89) || LUA_FLOAT_TYPE == LUA_FLOAT_DOUBLE
     if (base == l_mathop(2.0))
       res = l_portop(log2)(x); else
 #endif
